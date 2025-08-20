@@ -1,0 +1,232 @@
+<app-page-header
+      title="Candidate Manager"
+      subtitle="Manage candidate profiles and resumes"
+      [actions]="pageActions">
+    </app-page-header>
+
+    <div class="content-container">
+      <!-- Filters -->
+      <mat-card class="filters-card">
+        <mat-card-content>
+          <div class="filters-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Search</mat-label>
+              <input matInput [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Search by name or email">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Experience Level</mat-label>
+              <mat-select [(ngModel)]="selectedExperienceLevel" (selectionChange)="onFilterChange()">
+                <mat-option value="">All Levels</mat-option>
+                <mat-option value="Junior">Junior</mat-option>
+                <mat-option value="Mid">Mid-Level</mat-option>
+                <mat-option value="Senior">Senior</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Technology</mat-label>
+              <mat-select [(ngModel)]="selectedTechnology" (selectionChange)="onFilterChange()">
+                <mat-option value="">All Technologies</mat-option>
+                <mat-option *ngFor="let tech of technologies" [value]="tech">{{ tech }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <button mat-raised-button color="primary" (click)="clearFilters()">
+              <mat-icon>clear</mat-icon>
+              Clear Filters
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Candidates Table -->
+      <mat-card class="candidates-card">
+        <mat-card-header>
+          <mat-card-title>Candidates ({{ totalCount }})</mat-card-title>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <app-data-table
+            [data]="candidates"
+            [columns]="tableColumns"
+            [actions]="tableActions"
+            [totalCount]="totalCount"
+            [pageSize]="pageSize"
+            [pageIndex]="pageIndex"
+            (sortChange)="onSort($event)"
+            (pageChange)="onPageChange($event)">
+          </app-data-table>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Candidate Form Dialog -->
+      <div class="form-overlay" *ngIf="showForm" (click)="closeForm()">
+        <div class="form-dialog" (click)="$event.stopPropagation()">
+          <form [formGroup]="candidateForm" (ngSubmit)="onSubmit()">
+            <h2>{{ editingCandidate ? 'Edit' : 'Add' }} Candidate</h2>
+            
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Full Name</mat-label>
+                <input matInput formControlName="name" placeholder="Enter candidate name">
+                <mat-error *ngIf="candidateForm.get('name')?.hasError('required')">
+                  Name is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Email</mat-label>
+                <input matInput type="email" formControlName="email" placeholder="Enter email address">
+                <mat-error *ngIf="candidateForm.get('email')?.hasError('required')">
+                  Email is required
+                </mat-error>
+                <mat-error *ngIf="candidateForm.get('email')?.hasError('email')">
+                  Please enter a valid email address
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Phone (Optional)</mat-label>
+              <input matInput formControlName="phone" placeholder="Enter phone number">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Experience Level</mat-label>
+              <mat-select formControlName="experienceLevel">
+                <mat-option value="Junior">Junior</mat-option>
+                <mat-option value="Mid">Mid-Level</mat-option>
+                <mat-option value="Senior">Senior</mat-option>
+              </mat-select>
+              <mat-error *ngIf="candidateForm.get('experienceLevel')?.hasError('required')">
+                Experience level is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Technologies</mat-label>
+              <mat-chip-grid #chipGrid>
+                <mat-chip-row *ngFor="let tech of selectedTechnologies" 
+                              (removed)="removeTechnology(tech)">
+                  {{ tech }}
+                  <button matChipRemove>
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </mat-chip-row>
+                <input placeholder="Add technology..." 
+                       [matChipInputFor]="chipGrid"
+                       [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                       (matChipInputTokenEnd)="addTechnology($event)">
+              </mat-chip-grid>
+              <mat-hint>Press Enter or comma to add technologies</mat-hint>
+            </mat-form-field>
+
+            <app-file-upload
+              label="Resume"
+              accept=".pdf,.doc,.docx"
+              [maxSize]="5242880"
+              [required]="!editingCandidate"
+              (fileSelected)="onResumeSelected($event)"
+              (fileRemoved)="onResumeRemoved()">
+            </app-file-upload>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Notes (Optional)</mat-label>
+              <textarea matInput formControlName="notes" rows="3" 
+                        placeholder="Additional notes about the candidate"></textarea>
+            </mat-form-field>
+
+            <div class="form-actions">
+              <button type="button" mat-button (click)="closeForm()">Cancel</button>
+              <button type="submit" mat-raised-button color="primary" 
+                      [disabled]="!candidateForm.valid || (!selectedResumeFile && !editingCandidate) || isSubmitting">
+                {{ editingCandidate ? 'Update' : 'Create' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Candidate Details Dialog -->
+      <div class="form-overlay" *ngIf="showDetails" (click)="closeDetails()">
+        <div class="form-dialog" (click)="$event.stopPropagation()">
+          <h2>Candidate Details</h2>
+          
+          <div class="details-content" *ngIf="selectedCandidate">
+            <div class="candidate-header">
+              <div class="candidate-info">
+                <h3>{{ selectedCandidate.name }}</h3>
+                <p class="candidate-email">{{ selectedCandidate.email }}</p>
+                <p class="candidate-phone" *ngIf="selectedCandidate.phone">{{ selectedCandidate.phone }}</p>
+              </div>
+              
+              <div class="candidate-meta">
+                <span class="experience-chip">{{ selectedCandidate.experienceLevel }}</span>
+                <span class="date-text">Added {{ selectedCandidate.createdAt | date:'MMM d, y' }}</span>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <h4>Technologies</h4>
+              <div class="tech-chips">
+                <mat-chip *ngFor="let tech of selectedCandidate.technologies">
+                  {{ tech }}
+                </mat-chip>
+              </div>
+            </div>
+
+            <div class="detail-section" *ngIf="selectedCandidate.notes">
+              <h4>Notes</h4>
+              <p class="notes-text">{{ selectedCandidate.notes }}</p>
+            </div>
+
+            <div class="detail-section" *ngIf="selectedCandidate.resumeUrl">
+              <h4>Resume</h4>
+              <div class="resume-actions">
+                <button mat-raised-button color="primary" (click)="viewResume(selectedCandidate!)">
+                  <mat-icon>description</mat-icon>
+                  View Resume
+                </button>
+                <button mat-button (click)="downloadResume(selectedCandidate!)">
+                  <mat-icon>download</mat-icon>
+                  Download
+                </button>
+              </div>
+            </div>
+
+            <div class="detail-section" *ngIf="selectedCandidate.interviews && selectedCandidate.interviews.length > 0">
+              <h4>Interview History</h4>
+              <div class="interview-list">
+                <div *ngFor="let interview of selectedCandidate.interviews" class="interview-item">
+                  <div class="interview-info">
+                    <span class="interview-date">{{ interview.scheduledAt | date:'MMM d, y - HH:mm' }}</span>
+                    <span class="interview-interviewer">with {{ interview.interviewer?.firstName }} {{ interview.interviewer?.lastName }}</span>
+                  </div>
+                  <span class="status-chip" [ngClass]="'status-' + interview.status.toLowerCase()">
+                    {{ interview.status }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button mat-button (click)="closeDetails()">Close</button>
+            <button mat-button color="primary" (click)="editCandidate(selectedCandidate!)">
+              <mat-icon>edit</mat-icon>
+              Edit
+            </button>
+            <button mat-button color="accent" (click)="scheduleInterview(selectedCandidate!)">
+              <mat-icon>schedule</mat-icon>
+              Schedule Interview
+            </button>
+            <button mat-button color="warn" (click)="deleteCandidate(selectedCandidate!)">
+              <mat-icon>delete</mat-icon>
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>

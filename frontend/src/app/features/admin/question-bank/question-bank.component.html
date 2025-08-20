@@ -1,0 +1,243 @@
+ <app-page-header
+      title="Question Bank Management"
+      subtitle="Manage master question repository"
+      [actions]="pageActions">
+    </app-page-header>
+
+    <div class="content-container">
+      <!-- Filters -->
+      <mat-card class="filters-card">
+        <mat-card-content>
+          <div class="filters-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Search</mat-label>
+              <input matInput [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Search questions">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Technology</mat-label>
+              <mat-select [(ngModel)]="selectedTechnology" (selectionChange)="onFilterChange()">
+                <mat-option value="">All Technologies</mat-option>
+                <mat-option *ngFor="let tech of technologies" [value]="tech.technology">{{ tech.technology }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Difficulty</mat-label>
+              <mat-select [(ngModel)]="selectedDifficulty" (selectionChange)="onFilterChange()">
+                <mat-option value="">All Difficulties</mat-option>
+                <mat-option value="Easy">Easy</mat-option>
+                <mat-option value="Medium">Medium</mat-option>
+                <mat-option value="Hard">Hard</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Type</mat-label>
+              <mat-select [(ngModel)]="selectedType" (selectionChange)="onFilterChange()">
+                <mat-option value="">All Types</mat-option>
+                <mat-option value="Technical">Technical</mat-option>
+                <mat-option value="Behavioral">Behavioral</mat-option>
+                <mat-option value="Coding">Coding</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <button mat-raised-button color="primary" (click)="clearFilters()">
+              <mat-icon>clear</mat-icon>
+              Clear Filters
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Questions Table -->
+      <mat-card class="questions-card">
+        <mat-card-header>
+          <mat-card-title>Questions ({{ totalCount }})</mat-card-title>
+          <div class="header-actions">
+            <button mat-button color="warn" [disabled]="selectedQuestions.length === 0" (click)="bulkDelete()">
+              <mat-icon>delete</mat-icon>
+              Delete Selected ({{ selectedQuestions.length }})
+            </button>
+          </div>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <app-data-table
+            [data]="questions"
+            [columns]="tableColumns"
+            [actions]="tableActions"
+            [totalCount]="totalCount"
+            [pageSize]="pageSize"
+            [pageIndex]="pageIndex"
+            (sortChange)="onSort($event)"
+            (pageChange)="onPageChange($event)">
+          </app-data-table>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Question Form Dialog -->
+      <div class="form-overlay" *ngIf="showForm" (click)="closeForm()">
+        <div class="form-dialog large" (click)="$event.stopPropagation()">
+          <form [formGroup]="questionForm" (ngSubmit)="onSubmit()">
+            <h2>{{ editingQuestion ? 'Edit' : 'Add' }} Question</h2>
+            
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Technology</mat-label>
+                <mat-select formControlName="technology">
+                  <mat-option *ngFor="let tech of technologies" [value]="tech?.technology">{{ tech?.technology }}</mat-option>
+                </mat-select>
+                <mat-error *ngIf="questionForm.get('technology')?.hasError('required')">
+                  Technology is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Difficulty</mat-label>
+                <mat-select formControlName="difficulty">
+                  <mat-option value="Easy">Easy</mat-option>
+                  <mat-option value="Medium">Medium</mat-option>
+                  <mat-option value="Hard">Hard</mat-option>
+                </mat-select>
+                <mat-error *ngIf="questionForm.get('difficulty')?.hasError('required')">
+                  Difficulty is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Type</mat-label>
+                <mat-select formControlName="type">
+                  <mat-option value="Technical">Technical</mat-option>
+                  <mat-option value="Behavioral">Behavioral</mat-option>
+                  <mat-option value="Coding">Coding</mat-option>
+                </mat-select>
+                <mat-error *ngIf="questionForm.get('type')?.hasError('required')">
+                  Type is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Question</mat-label>
+              <textarea matInput formControlName="questionText" rows="4" placeholder="Enter the question"></textarea>
+              <mat-error *ngIf="questionForm.get('questionText')?.hasError('required')">
+                Question is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Answer</mat-label>
+              <textarea matInput formControlName="answer" rows="6" placeholder="Enter the answer or solution"></textarea>
+              <mat-error *ngIf="questionForm.get('answer')?.hasError('required')">
+                Answer is required
+              </mat-error>
+            </mat-form-field>
+
+            <!-- Metadata Section -->
+            <mat-expansion-panel class="metadata-panel">
+              <mat-expansion-panel-header>
+                <mat-panel-title>Additional Metadata (Optional)</mat-panel-title>
+              </mat-expansion-panel-header>
+              
+              <div class="metadata-content">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Tags (comma-separated)</mat-label>
+                  <input matInput formControlName="tags" placeholder="e.g., arrays, sorting, algorithms">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Estimated Time (minutes)</mat-label>
+                  <input matInput type="number" formControlName="estimatedTime" placeholder="15">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Hints (one per line)</mat-label>
+                  <textarea matInput formControlName="hints" rows="3" placeholder="Enter hints, one per line"></textarea>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Follow-up Questions (one per line)</mat-label>
+                  <textarea matInput formControlName="followUpQuestions" rows="3" placeholder="Enter follow-up questions, one per line"></textarea>
+                </mat-form-field>
+              </div>
+            </mat-expansion-panel>
+
+            <div class="form-actions">
+              <button type="button" mat-button (click)="closeForm()">Cancel</button>
+              <button type="submit" mat-raised-button color="primary" [disabled]="!questionForm.valid">
+                {{ editingQuestion ? 'Update' : 'Create' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Question Preview Dialog -->
+      <div class="form-overlay" *ngIf="showPreview" (click)="closePreview()">
+        <div class="form-dialog" (click)="$event.stopPropagation()">
+          <div class="preview-content" *ngIf="previewQuestion">
+            <h2>Question Preview</h2>
+            
+            <div class="question-meta">
+              <mat-chip-set>
+                <mat-chip>{{ previewQuestion.technology }}</mat-chip>
+                <mat-chip [class]="'difficulty-' + previewQuestion.difficulty.toLowerCase()">
+                  {{ previewQuestion.difficulty }}
+                </mat-chip>
+                <mat-chip>{{ previewQuestion.type }}</mat-chip>
+              </mat-chip-set>
+            </div>
+
+            <div class="question-section">
+              <h3>Question:</h3>
+              <p class="question-text">{{ previewQuestion.questionText }}</p>
+            </div>
+
+            <div class="answer-section">
+              <h3>Answer:</h3>
+              <p class="answer-text">{{ previewQuestion.answer }}</p>
+            </div>
+
+            <div class="metadata-section" *ngIf="previewQuestion.metadata">
+              <h3>Additional Information:</h3>
+              
+              <div *ngIf="previewQuestion.metadata.tags?.length" class="meta-item">
+                <strong>Tags:</strong>
+                <mat-chip-set>
+                  <mat-chip *ngFor="let tag of previewQuestion.metadata.tags">{{ tag }}</mat-chip>
+                </mat-chip-set>
+              </div>
+
+              <div *ngIf="previewQuestion.metadata.estimatedTime" class="meta-item">
+                <strong>Estimated Time:</strong> {{ previewQuestion.metadata.estimatedTime }} minutes
+              </div>
+
+              <div *ngIf="previewQuestion.metadata.hints?.length" class="meta-item">
+                <strong>Hints:</strong>
+                <ul>
+                  <li *ngFor="let hint of previewQuestion.metadata.hints">{{ hint }}</li>
+                </ul>
+              </div>
+
+              <div *ngIf="previewQuestion.metadata.followUpQuestions?.length" class="meta-item">
+                <strong>Follow-up Questions:</strong>
+                <ul>
+                  <li *ngFor="let followUp of previewQuestion.metadata.followUpQuestions">{{ followUp }}</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="question-info">
+              <p><strong>Created by:</strong> {{ previewQuestion.createdByName }}</p>
+              <p><strong>Created:</strong> {{ previewQuestion.createdAt | date:'medium' }}</p>
+            </div>
+
+            <div class="form-actions">
+              <button mat-raised-button color="primary" (click)="closePreview()">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>

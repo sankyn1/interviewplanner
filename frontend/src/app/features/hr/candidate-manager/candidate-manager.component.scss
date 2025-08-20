@@ -1,0 +1,213 @@
+ .content-container {
+      padding: 0 24px 24px;
+    }
+
+    .filters-card {
+      margin-bottom: 24px;
+    }
+
+    .filters-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filters-row mat-form-field {
+      min-width: 200px;
+    }
+
+    .candidates-card {
+      margin-bottom: 24px;
+    }
+
+    .form-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .form-dialog {
+      background: white;
+      border-radius: 8px;
+      padding: 24px;
+      width: 90%;
+      max-width: 700px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .form-dialog h2 {
+      margin: 0 0 24px 0;
+      color: #333;
+    }
+
+    .full-width {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-row mat-form-field {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .details-content {
+      margin-bottom: 24px;
+    }
+
+    .candidate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .candidate-info h3 {
+      margin: 0 0 8px 0;
+      color: #333;
+      font-size: 24px;
+    }
+
+    .candidate-email {
+      margin: 0 0 4px 0;
+      color: #666;
+      font-size: 16px;
+    }
+
+    .candidate-phone {
+      margin: 0;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .candidate-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .experience-chip {
+      padding: 4px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+
+    .date-text {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .detail-section {
+      margin-bottom: 24px;
+    }
+
+    .detail-section h4 {
+      margin: 0 0 12px 0;
+      color: #333;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .tech-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .notes-text {
+      margin: 0;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .resume-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .interview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .interview-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+    }
+
+    .interview-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .interview-date {
+      font-weight: 500;
+      color: #333;
+    }
+
+    .interview-interviewer {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .status-chip {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-scheduled {
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+
+    .status-inprogress {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .status-completed {
+      background: #e8f5e8;
+      color: #2e7d32;
+    }
+
+    .status-cancelled {
+      background: #ffebee;
+      color: #c62828;
+    }
